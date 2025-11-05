@@ -1,0 +1,17 @@
+<div class="auth-container">
+  <h2>Login</h2>
+  <form ng-submit="login()">
+    <select ng-model="role">
+      <option value="citizen">Citizen</option>
+      <option value="admin">Admin</option>
+    </select>
+    <input type="email" placeholder="Email" ng-model="form.email" required>
+    <input type="password" placeholder="Password" ng-model="form.password" required>
+    <button type="submit">Login</button>
+  </form>
+
+  <p class="error" ng-if="error">{{error}}</p>
+
+  <p>Don't have an account?</p>
+  <button ng-click="gotoSignup()">Signup</button>
+</div>

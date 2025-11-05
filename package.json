@@ -1,0 +1,12 @@
+{
+  "name": "citizen-voice",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "concurrently \"cd server && npm start\" \"cd frontend && npm start\"",
+    "install-all": "npm install && cd server && npm install && cd ../frontend && npm install"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
