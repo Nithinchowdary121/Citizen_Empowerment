@@ -45,15 +45,13 @@
 
   // 🔹 LOGIN CONTROLLER
   app.controller('LoginCtrl', function($scope, Api, $location){
-    $scope.role = 'citizen';
-    $scope.form = { email:'', password:'' };
+    $scope.form = { email:'', password:'', role: 'citizen' };
     $scope.error = '';
 
     $scope.login = function(){
       $scope.error = '';
-      const payload = { role: $scope.role, email: $scope.form.email, password: $scope.form.password };
-      Api.login(payload).then(()=>{
-        if ($scope.role==='admin') {
+      Api.login($scope.form).then(()=>{
+        if ($scope.form.role==='admin') {
           localStorage.setItem('cv_role','admin');
           $location.path('/dashboard');
         } else {

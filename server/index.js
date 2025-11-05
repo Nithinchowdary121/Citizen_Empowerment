@@ -22,108 +22,79 @@ app.use(express.json());
 // --- Seed initial data function ---
 async function seedInitialData() {
   try {
-    const surveyCount = await Survey.countDocuments();
-    if (surveyCount === 0) {
-      const surveys = [
-        {
-          title: 'Community Services Satisfaction',
-          description: 'Tell us how satisfied you are with local community services.',
-          questions: [
-            { text: 'How satisfied are you with waste collection?', type: 'rating' },
-            { text: 'How satisfied are you with public transport?', type: 'rating' },
-            { text: 'Any suggestions to improve services?', type: 'text' }
-          ],
-          createdAt: new Date()
-        },
-        {
-          title: 'Local Infrastructure Needs',
-          description: 'Help us prioritise infrastructure projects.',
-          questions: [
-            { text: 'Which area needs the most attention?', type: 'choice', options: ['Roads','Parks','Lighting','Drainage'] },
-            { text: 'Rate urgency (1 low-5 high)', type: 'rating' },
-            { text: 'Comments', type: 'text' }
-          ],
-          createdAt: new Date()
-        },
-        {
-          title: 'Education & Schools Feedback',
-          description: 'Share your views on local education facilities.',
-          questions: [
-            { text: 'Are you satisfied with school facilities?', type: 'choice', options: ['Yes','No'] },
-            { text: 'Rate overall education quality', type: 'rating' },
-            { text: 'Suggestions for improvement', type: 'text' }
-          ],
-          createdAt: new Date()
-        },
-        {
-          title: 'Healthcare Access Survey',
-          description: 'We want to understand healthcare access for residents.',
-          questions: [
-            { text: 'How easy is it to access primary healthcare?', type: 'choice', options: ['Easy','Moderate','Difficult'] },
-            { text: 'Rate satisfaction with local clinics', type: 'rating' },
-            { text: 'Additional comments', type: 'text' }
-          ],
-          createdAt: new Date()
-        },
-        {
-          title: 'Public Safety & Policing',
-          description: 'Give feedback on safety and policing in your area.',
-          questions: [
-            { text: 'Do you feel safe in your neighbourhood?', type: 'choice', options: ['Yes','No'] },
-            { text: 'Rate police responsiveness', type: 'rating' },
-            { text: 'Any safety concerns?', type: 'text' }
-          ],
-          createdAt: new Date()
-        }
-      ];
-      const savedSurveys = await Survey.insertMany(surveys);
-      console.log(`Created initial surveys: ${savedSurveys.length}`);
+    // Clear existing surveys to ensure a clean slate
+    await Survey.deleteMany({});
+    await Response.deleteMany({});
+    await Feedback.deleteMany({});
+    console.log('Cleared existing surveys, responses, and feedback.');
 
-      const feedbacks = [
-        {
-          title: 'Street Light Issue',
-          description: 'Street lights not working on Main St',
-          category: 'infrastructure',
-          userEmail: 'test@citizen.com',
-          createdAt: new Date()
-        },
-        {
-          title: 'Park Maintenance',
-          description: 'Central park needs cleaning',
-          category: 'services',
-          userEmail: 'test@citizen.com',
-          createdAt: new Date()
-        }
-      ];
-      await Feedback.insertMany(feedbacks);
-      console.log('Created test feedback items');
-
-      if (savedSurveys.length > 0) {
-        const responses = [
-          {
-            surveyId: savedSurveys[0]._id,
-            userEmail: 'test@citizen.com',
-            answers: [
-              { questionIndex: 0, answer: '4' },
-              { questionIndex: 1, answer: 'Service is good but can improve frequency' }
-            ],
-            submittedAt: new Date()
-          },
-          {
-            surveyId: savedSurveys[0]._id,
-            userEmail: 'citizen2@test.com',
-            answers: [
-              { questionIndex: 0, answer: '5' },
-              { questionIndex: 1, answer: 'Very satisfied with the service' }
-            ],
-            submittedAt: new Date()
-          }
-        ];
-        await Response.insertMany(responses);
-        console.log('Created test survey responses');
+    const surveys = [
+      {
+        title: 'Community Services Satisfaction',
+        description: 'Tell us how satisfied you are with local community services.',
+        questions: [
+          { text: 'How satisfied are you with waste collection?', type: 'rating' },
+          { text: 'How satisfied are you with public transport?', type: 'rating' },
+          { text: 'Any suggestions to improve services?', type: 'text' }
+        ],
+        createdAt: new Date()
+      },
+      {
+        title: 'Local Infrastructure Needs',
+        description: 'Help us prioritise infrastructure projects.',
+        questions: [
+          { text: 'Which area needs the most attention?', type: 'choice', options: ['Roads','Parks','Lighting','Drainage'] },
+          { text: 'Rate urgency (1 low-5 high)', type: 'rating' },
+          { text: 'Comments', type: 'text' }
+        ],
+        createdAt: new Date()
       }
-    } else {
-      console.log('Surveys already exist — skipping initial data seeding');
+    ];
+    const savedSurveys = await Survey.insertMany(surveys);
+    console.log(`Created ${savedSurveys.length} initial surveys.`);
+
+    const feedbacks = [
+      {
+        title: 'Street Light Issue',
+        description: 'Street lights not working on Main St',
+        category: 'infrastructure',
+        userEmail: 'test@citizen.com',
+        createdAt: new Date()
+      },
+      {
+        title: 'Park Maintenance',
+        description: 'Central park needs cleaning',
+        category: 'services',
+        userEmail: 'test@citizen.com',
+        createdAt: new Date()
+      }
+    ];
+    await Feedback.insertMany(feedbacks);
+    console.log('Created test feedback items');
+
+    if (savedSurveys.length > 0) {
+      const responses = [
+        {
+          surveyId: savedSurveys[0]._id,
+          userEmail: 'test@citizen.com',
+          answers: [
+            { questionIndex: 0, answer: '4' },
+            { questionIndex: 1, answer: 'Service is good but can improve frequency' }
+          ],
+          submittedAt: new Date()
+        },
+        {
+          surveyId: savedSurveys[0]._id,
+          userEmail: 'citizen2@test.com',
+          answers: [
+            { questionIndex: 0, answer: '5' },
+            { questionIndex: 1, answer: 'Very satisfied with the service' }
+          ],
+          submittedAt: new Date()
+        }
+      ];
+      await Response.insertMany(responses);
+      console.log('Created test survey responses');
     }
   } catch (err) {
     console.error('Error in seedInitialData:', err);
