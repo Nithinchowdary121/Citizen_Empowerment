@@ -1,26 +1,54 @@
 <div class="card">
   <h1>Administration</h1>
+
+  <!-- Create Survey (Admin only) -->
+  <div class="card" style="margin-bottom:16px; background:#f8f9fa;">
+    <h3>Create Survey</h3>
+    <label>Title</label>
+    <input ng-model="newSurvey.title" placeholder="Survey title" />
+    <label>Description</label>
+    <input ng-model="newSurvey.description" placeholder="Short description" />
+    <div ng-repeat="(idx, q) in newSurvey.questions track by $index" style="margin-top:10px">
+      <label>Question {{$index+1}}</label>
+      <select ng-model="q.type">
+        <option value="text">Text</option>
+        <option value="choice">Choice</option>
+        <option value="rating">Rating (1-5)</option>
+      </select>
+      <input ng-model="q.text" placeholder="Question prompt" />
+      <input ng-if="q.type==='choice'" ng-model="q.optionsRaw" placeholder="Options (comma separated)" />
+      <div style="margin-top:6px">
+        <button type="button" class="secondary icon-btn" ng-click="removeQuestion($index)">Remove</button>
+      </div>
+    </div>
+    <div style="margin-top:10px">
+      <button type="button" class="icon-btn" ng-click="addQuestion()">+ Add question</button>
+      <button type="button" style="margin-left:8px" ng-click="createSurvey()">Create Survey</button>
+    </div>
+    <p class="error" ng-if="surveyMessage" style="margin-top:8px">{{surveyMessage}}</p>
+  </div>
+
+  <!-- Feedback filters -->
   <div class="grid">
     <div>
       <label>Status</label>
       <select ng-model="filter.status">
         <option value="">All</option>
-        <option>submitted</option>
-        <option>in_review</option>
-        <option>accepted</option>
-        <option>in_progress</option>
-        <option>resolved</option>
-        <option>rejected</option>
+        <option value="pending">pending</option>
+        <option value="in-review">in-review</option>
+        <option value="approved">approved</option>
+        <option value="rejected">rejected</option>
       </select>
     </div>
     <div>
       <label>Category</label>
       <select ng-model="filter.category">
         <option value="">All</option>
-        <option>services</option>
-        <option>policy</option>
-        <option>infrastructure</option>
-        <option>other</option>
+        <option value="services">services</option>
+        <option value="infrastructure">infrastructure</option>
+        <option value="education">education</option>
+        <option value="healthcare">healthcare</option>
+        <option value="other">other</option>
       </select>
     </div>
     <div style="align-self:end"><button ng-click="load()">Apply</button></div>
@@ -34,12 +62,10 @@
     <div>{{it.category}}</div>
     <div>
       <select ng-model="it.status" ng-change="update(it)">
-        <option>submitted</option>
-        <option>in_review</option>
-        <option>accepted</option>
-        <option>in_progress</option>
-        <option>resolved</option>
-        <option>rejected</option>
+        <option value="pending">pending</option>
+        <option value="in-review">in-review</option>
+        <option value="approved">approved</option>
+        <option value="rejected">rejected</option>
       </select>
     </div>
     <div>{{it.createdAt | date:'medium'}}</div>

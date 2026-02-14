@@ -10,13 +10,19 @@ router.post('/signup', async (req, res) => {
     const { email, password, role } = req.body;
     if (!email || !password)
       return res.status(400).json({ error: 'Email and password are required' });
+    if (typeof email !== 'string' || !email.trim())
+      return res.status(400).json({ error: 'Please enter a valid email' });
+    if (password.length < 6)
+      return res.status(400).json({ error: 'Password must be at least 6 characters' });
 
-    const existing = await User.findOne({ email });
+    const normalizedEmail = String(email).trim().toLowerCase();
+    // Case-insensitive check so we don't create duplicate accounts (e.g. Test@mail.com vs test@mail.com)
+    const existing = await User.findOne({ email: { $regex: new RegExp(`^${normalizedEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') } });
     if (existing)
-      return res.status(400).json({ error: 'User already exists' });
+      return res.status(400).json({ error: 'An account with this email already exists. Please log in instead.' });
 
     const hashed = await bcrypt.hash(password, 10);
-    const newUser = new User({ email, password: hashed, role: role || 'citizen' });
+    const newUser = new User({ email: normalizedEmail, password: hashed, role: role || 'citizen' });
     await newUser.save();
 
     res.status(201).json({ message: 'Account created successfully' });
@@ -30,51 +36,35 @@ router.post('/signup', async (req, res) => {
 router.post('/login', async (req, res) => {
   try {
     const { email, password, role } = req.body;
-    console.log('Login attempt:', { email, role, password: '[redacted]' }); // log attempt
-
     if (role === 'admin') {
-      console.log('Admin login attempt');
-      if (password !== process.env.ADMIN_PASSWORD) {
-        console.log('Invalid admin credentials');
-        return res.status(401).json({ error: 'Invalid admin credentials' });
+      const adminPass = process.env.ADMIN_PASSWORD;
+      if (!adminPass) {
+        console.error('ADMIN_PASSWORD is not set in .env');
+        return res.status(500).json({ error: 'Admin login not configured' });
       }
-      // Ensure admin user exists
-      let adminUser = await User.findOne({ email, role: 'admin' });
-      if (!adminUser) {
-        console.log('Admin user not found, creating new one');
-        const hashed = await bcrypt.hash(password, 10);
-        adminUser = new User({ email, password: hashed, role: 'admin' });
-        await adminUser.save();
-        console.log('Admin user created');
+      if (password === adminPass) {
+        return res.json({ message: 'Admin login successful' });
       }
-      // After creating or finding the admin user, proceed with login
-      console.log('Admin login successful');
-      return res.json({ message: 'Admin login successful' });
+      return res.status(401).json({ error: 'Invalid admin password' });
     }
 
-    console.log('Citizen login attempt');
-    const user = await User.findOne({ email });
-    console.log('User found:', user ? 'yes' : 'no'); // log user found status
-    
-    if (!user) {
-      console.log('User not found');
-      return res.status(400).json({ error: 'User not found - please signup first' });
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Email and password are required' });
     }
 
-    console.log('Comparing passwords');
+    const normalizedEmail = String(email).trim().toLowerCase();
+    const user = await User.findOne({ email: { $regex: new RegExp(`^${normalizedEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') } });
+    if (!user)
+      return res.status(400).json({ error: 'User not found' });
+
     const isMatch = await bcrypt.compare(password, user.password);
-    console.log('Password match:', isMatch ? 'yes' : 'no'); // log password match
-    
-    if (!isMatch) {
-      console.log('Incorrect password');
+    if (!isMatch)
       return res.status(401).json({ error: 'Incorrect password' });
-    }
 
-    console.log('Citizen login successful');
     res.json({ message: 'Login successful' });
   } catch (err) {
-    console.error('Login error:', err);
-    res.status(500).json({ error: 'Server error: ' + err.message });
+    console.error(err);
+    res.status(500).json({ error: 'Server error' });
   }
 });
 

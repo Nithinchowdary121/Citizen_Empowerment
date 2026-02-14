@@ -21,31 +21,13 @@ router.post('/', async (req, res) => {
   }
 });
 
-// Get all feedback with enhanced filtering
+// Get all feedback
 router.get('/', async (req, res) => {
   try {
-    const { category, status, search, dateFrom, dateTo } = req.query;
+    const { category, status } = req.query;
     const query = {};
-    
-    // Basic filters
     if (category) query.category = category;
     if (status) query.status = status;
-    
-    // Search functionality
-    if (search) {
-      query.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } },
-        { userEmail: { $regex: search, $options: 'i' } }
-      ];
-    }
-    
-    // Date range filter
-    if (dateFrom || dateTo) {
-      query.createdAt = {};
-      if (dateFrom) query.createdAt.$gte = new Date(dateFrom);
-      if (dateTo) query.createdAt.$lte = new Date(dateTo);
-    }
     
     const feedback = await Feedback.find(query).sort({ createdAt: -1 });
     res.json(feedback);

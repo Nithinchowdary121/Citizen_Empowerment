@@ -8,6 +8,7 @@ const router = express.Router();
 
 // Create new survey (admin only)
 router.post('/', adminOnly, async (req, res) => {
+  console.log('Survey creation attempt:', req.body);
   try {
     const { title, description, questions } = req.body;
     const survey = new Survey({
@@ -16,9 +17,10 @@ router.post('/', adminOnly, async (req, res) => {
       questions
     });
     await survey.save();
+    console.log('Survey created successfully:', survey);
     res.status(201).json(survey);
   } catch (err) {
-    console.error(err);
+    console.error('Error creating survey:', err);
     res.status(500).json({ error: 'Error creating survey' });
   }
 });

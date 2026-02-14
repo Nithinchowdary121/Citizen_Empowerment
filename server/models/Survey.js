@@ -42,5 +42,4 @@ const responseSchema = new mongoose.Schema({
 });
 
 const Survey = mongoose.model('Survey', surveySchema);
-
 export default Survey;

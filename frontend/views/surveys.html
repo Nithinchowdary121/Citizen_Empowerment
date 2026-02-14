@@ -3,33 +3,6 @@
     <h1>Active Surveys</h1>
     <p>Participate in ongoing surveys below.</p>
 
-    <!-- Admin: create new survey -->
-    <div ng-if="localRole==='admin'" class="card" style="margin-bottom:12px">
-      <h3>Create Survey</h3>
-      <label>Title</label>
-      <input ng-model="newSurvey.title" placeholder="Survey title" />
-      <label>Description</label>
-      <input ng-model="newSurvey.description" placeholder="Short description" />
-
-      <div ng-repeat="(idx,q) in newSurvey.questions track by $index" style="margin-top:10px">
-        <label>Question {{$index+1}}</label>
-        <select ng-model="q.type">
-          <option value="text">Text</option>
-          <option value="choice">Choice</option>
-          <option value="rating">Rating (1-5)</option>
-        </select>
-        <input ng-model="q.text" placeholder="Question prompt" />
-        <input ng-if="q.type==='choice'" ng-model="q.optionsRaw" placeholder="Options (comma separated)" />
-        <div style="margin-top:6px">
-          <button class="secondary icon-btn" ng-click="removeQuestion($index)">Remove</button>
-        </div>
-      </div>
-      <div style="margin-top:10px">
-        <button class="icon-btn" ng-click="addQuestion()">+ Add question</button>
-        <button style="margin-left:8px" ng-click="createSurvey()">Create Survey</button>
-      </div>
-    </div>
-
     <!-- List of surveys -->
     <div ng-if="surveys.length===0" style="padding:20px; text-align:center">No surveys available</div>
 
